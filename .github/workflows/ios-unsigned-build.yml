@@ -1,0 +1,38 @@
+name: iOS unsigned build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        working-directory: mobile
+        run: flutter pub get
+      - name: Build unsigned iOS app
+        working-directory: mobile
+        run: flutter build ios --release --no-codesign --build-name=1.08 --build-number=9
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/paopao-ios/Payload"
+          cp -R mobile/build/ios/iphoneos/Runner.app "$RUNNER_TEMP/paopao-ios/Payload/Runner.app"
+          cd "$RUNNER_TEMP/paopao-ios"
+          zip -qry "$GITHUB_WORKSPACE/paopao-1.08-ios-unsigned.ipa" Payload
+          unzip -t "$GITHUB_WORKSPACE/paopao-1.08-ios-unsigned.ipa" | tail -1
+          plutil -extract CFBundleShortVersionString raw -o - Payload/Runner.app/Info.plist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paopao-1.08-ios-unsigned
+          path: paopao-1.08-ios-unsigned.ipa
+          retention-days: 7
