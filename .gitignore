@@ -1,0 +1,30 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins*
+.packages
+**/build/
+**/.gradle/
+**/.kotlin/
+**/local.properties
+*.iml
+
+# Local app data, credentials and signed packages
+*.apk
+*.aab
+*.sqlite
+*.sqlite-*
+*.db
+*.jks
+*.keystore
+*.pem
+*.p12
+*.env
+*.env.*
+android/key.properties
+**/key.properties
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
